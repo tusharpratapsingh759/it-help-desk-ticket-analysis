@@ -1,0 +1,42 @@
+{
+  "name": "IT Help-Desk Professional",
+  "dataColors": [
+    "#173F70",
+    "#3166A5",
+    "#12A594",
+    "#E6A23C",
+    "#C84B55",
+    "#6F7FA4",
+    "#7A9E7E",
+    "#9A6FB0"
+  ],
+  "background": "#F5F7FB",
+  "foreground": "#15243B",
+  "tableAccent": "#3166A5",
+  "visualStyles": {
+    "*": {
+      "title": [
+        {
+          "show": true,
+          "fontFamily": "Segoe UI Semibold",
+          "fontSize": 12,
+          "color": { "solid": { "color": "#15243B" } }
+        }
+      ],
+      "background": [
+        {
+          "show": true,
+          "color": { "solid": { "color": "#FFFFFF" } },
+          "transparency": 0
+        }
+      ],
+      "border": [
+        {
+          "show": true,
+          "color": { "solid": { "color": "#D8E0EB" } },
+          "radius": 8
+        }
+      ]
+    }
+  }
+}

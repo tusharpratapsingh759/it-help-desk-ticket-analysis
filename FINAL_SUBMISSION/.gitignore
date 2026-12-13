@@ -1,0 +1,25 @@
+﻿# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Original public source files are downloadable from Mendeley; keep out of routine commits.
+data/raw/*.csv
+data/raw/*.zip
+
+# Keep reproducible project exports available.
+# Local application state, credentials and temporary exports
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+~$*
+Thumbs.db
+desktop.ini
+
+# Power BI recovery/cache files
+*.pbix.autosave
+*.pbit.autosave

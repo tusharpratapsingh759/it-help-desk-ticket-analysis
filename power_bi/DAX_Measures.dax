@@ -1,0 +1,122 @@
+-- Before using these measures, import the validated cleaned CSV and name its table Tickets.
+-- True/False columns must have the Power BI Boolean data type.
+-- Measures exclude missing ticket IDs and later duplicate rows, matching the Python rules.
+
+Total Tickets =
+COUNTROWS (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+    )
+)
+
+Resolved Tickets =
+CALCULATE (
+    [Total Tickets],
+    KEEPFILTERS ( Tickets[status] = "Resolved" ),
+    KEEPFILTERS ( NOT ISBLANK ( Tickets[resolved_at] ) )
+)
+
+Pending Tickets =
+CALCULATE (
+    [Total Tickets],
+    KEEPFILTERS ( Tickets[status] = "Pending" )
+)
+
+Open Tickets =
+CALCULATE (
+    [Total Tickets],
+    KEEPFILTERS ( Tickets[status] = "Open" )
+)
+
+Unresolved Tickets =
+[Total Tickets] - [Resolved Tickets]
+
+Average Resolution Time (Hours) =
+AVERAGEX (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+            && Tickets[status] = "Resolved"
+            && NOT ISBLANK ( Tickets[resolved_at] )
+            && NOT ISBLANK ( Tickets[resolution_hours] )
+            && Tickets[resolution_hours] >= 0
+    ),
+    Tickets[resolution_hours]
+)
+
+Reopened Ticket Count =
+COUNTROWS (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+            && Tickets[is_reopened] = TRUE ()
+    )
+)
+
+Weekend Tickets =
+COUNTROWS (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+            && Tickets[is_weekend_ticket] = TRUE ()
+    )
+)
+
+Weekday Tickets =
+[Total Tickets] - [Weekend Tickets]
+
+SLA Eligible Tickets =
+COUNTROWS (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+            && NOT ISBLANK ( Tickets[sla_breached] )
+    )
+)
+
+SLA Breach Count =
+COUNTROWS (
+    FILTER (
+        Tickets,
+        NOT ISBLANK ( Tickets[ticket_id] )
+            && Tickets[is_missing_ticket_id] <> TRUE ()
+            && Tickets[is_duplicate_ticket_id] <> TRUE ()
+            && Tickets[sla_breached] = TRUE ()
+    )
+)
+
+SLA Breach Percentage =
+DIVIDE ( [SLA Breach Count], [SLA Eligible Tickets] )
+
+SLA Compliance Percentage =
+DIVIDE (
+    [SLA Eligible Tickets] - [SLA Breach Count],
+    [SLA Eligible Tickets]
+)
+
+SLA Data Status =
+IF ( [SLA Eligible Tickets] = 0, "SLA result unavailable", "Assumed project targets; not official" )
+
+-- Optional only if an official sla_target_hours field is supplied and documented.
+-- Do not create/use this measure against the current source because no SLA target was provided.
+-- Tickets Exceeding SLA =
+-- COUNTROWS (
+--     FILTER (
+--         Tickets,
+--         NOT ISBLANK ( Tickets[ticket_id] )
+--             && Tickets[is_duplicate_ticket_id] <> TRUE ()
+--             && NOT ISBLANK ( Tickets[sla_target_hours] )
+--             && Tickets[resolution_hours] > Tickets[sla_target_hours]
+--     )
+-- )
